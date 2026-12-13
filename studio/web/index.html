@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACE Music Studio</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></svg>
+    </div>
+    <div>
+      <div class="brand-name">ACE Music Studio</div>
+      <div class="brand-sub">Songs made on this Mac · ACE Music V1 Flash</div>
+    </div>
+  </div>
+  <div class="engine" id="engine">
+    <span class="dot" id="engineDot"></span>
+    <span id="engineText">Connecting…</span>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- Compose -->
+  <section class="panel compose">
+    <div class="panel-head">
+      <h2>Compose</h2>
+      <div class="head-actions">
+        <button class="ghost small" id="inspireBtn" title="Fill in a random built-in example">✦ Inspire me</button>
+        <button class="ghost small" id="examplesBtn" title="Browse the 200 built-in examples">Examples</button>
+      </div>
+    </div>
+
+    <label class="field">
+      <span class="label">Describe the song</span>
+      <textarea id="caption" rows="4" placeholder="e.g. Warm jazz piano trio, brushed drums, late-night mood, 90 BPM"></textarea>
+      <span class="hint">Style, instruments, mood, voice and tempo.</span>
+    </label>
+
+    <div class="field">
+      <div class="label-row">
+        <span class="label">Lyrics</span>
+        <label class="switch"><input type="checkbox" id="instrumental"><span class="track"></span><span>Instrumental</span></label>
+      </div>
+      <textarea id="lyrics" rows="8" placeholder="[Verse]&#10;Neon on the water&#10;&#10;[Chorus]&#10;Stay a little longer"></textarea>
+      <span class="hint">Use section tags like [Verse], [Chorus], [Bridge]. Empty lyrics make an instrumental; for a sung song, write the words.</span>
+    </div>
+
+    <div class="field">
+      <div class="label-row">
+        <span class="label">Length</span>
+        <span class="value" id="durationValue">1:00</span>
+      </div>
+      <input type="range" id="duration" min="10" max="600" step="5" value="60">
+      <div class="chips" id="durationChips">
+        <button data-d="30">0:30</button><button data-d="60" class="on">1:00</button><button data-d="120">2:00</button><button data-d="180">3:00</button><button data-d="240">4:00</button><button data-d="0">Auto</button>
+      </div>
+    </div>
+
+    <details class="advanced">
+      <summary>Advanced settings</summary>
+      <div class="grid2">
+        <label class="field"><span class="label">Seed</span>
+          <input type="number" id="seed" placeholder="Random" min="0"></label>
+        <label class="field"><span class="label">Versions at once</span>
+          <select id="batch"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+        <label class="field"><span class="label">Tempo (BPM)</span>
+          <input type="number" id="bpm" placeholder="Auto" min="30" max="300"></label>
+        <label class="field"><span class="label">Key</span>
+          <select id="key"><option value="">Auto</option></select></label>
+        <label class="field"><span class="label">Beats per bar</span>
+          <select id="timesig"><option value="">Auto</option><option>2</option><option>3</option><option>4</option><option>6</option></select></label>
+        <label class="field"><span class="label">Creativity</span>
+          <select id="temperature"><option value="">Default</option><option value="0.8">Focused</option><option value="0.9">Balanced</option><option value="1.1">Adventurous</option></select></label>
+      </div>
+      <label class="switch block"><input type="checkbox" id="abc"><span class="track"></span><span>Write a score (melody and chords) first</span></label>
+    </details>
+
+    <div class="compose-foot">
+      <button class="primary" id="generateBtn"><span class="btn-icon">♪</span><span id="generateLabel">Generate song</span></button>
+      <div class="foot-note" id="footNote">On this Mac a song takes about as long as it lasts. ⌘ + Enter also starts it.</div>
+    </div>
+  </section>
+
+  <!-- Now playing -->
+  <section class="panel stage">
+    <div class="empty-stage" id="emptyStage">
+      <div class="empty-art"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></svg></div>
+      <h3>Your next song starts here</h3>
+      <p>Describe a song on the left and press <b>Generate song</b>, or pick one from your history.</p>
+    </div>
+
+    <div class="song" id="song" hidden>
+      <div class="song-head">
+        <img class="cover" id="cover" alt="">
+        <div class="song-meta">
+          <div class="status-pill" id="statusPill">Ready</div>
+          <h2 class="song-title" id="songTitle" contenteditable="false"></h2>
+          <p class="song-caption" id="songCaption"></p>
+          <div class="tags" id="songTags"></div>
+        </div>
+        <div class="song-actions">
+          <button class="icon" id="likeBtn" title="Like">♡</button>
+          <button class="icon" id="renameBtn" title="Rename">✎</button>
+        </div>
+      </div>
+
+      <div class="progress" id="progress" hidden>
+        <div class="progress-row">
+          <span id="progressLabel">Starting…</span>
+          <span id="progressTime">0:00</span>
+        </div>
+        <div class="bars">
+          <div class="bar-label">Writing</div><div class="bar"><div class="fill" id="barWrite"></div></div>
+          <div class="bar-label">Rendering</div><div class="bar"><div class="fill alt" id="barRender"></div></div>
+        </div>
+        <div class="progress-actions">
+          <button class="ghost small" id="pauseBtn">Pause</button>
+          <button class="ghost small danger" id="stopBtn">Stop and keep</button>
+        </div>
+      </div>
+
+      <div class="player" id="player" hidden>
+        <button class="play" id="playBtn" title="Play">
+          <svg class="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <svg class="i-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+        </button>
+        <div class="wave-wrap">
+          <canvas id="wave"></canvas>
+          <div class="wave-times"><span id="curTime">0:00</span><span id="totTime">0:00</span></div>
+        </div>
+        <div class="vol">
+          <span>🔈</span><input type="range" id="volume" min="0" max="1" step="0.01" value="0.8">
+        </div>
+        <audio id="audio" preload="none"></audio>
+      </div>
+
+      <div class="downloads" id="downloads" hidden>
+        <span class="label">Download</span>
+        <a class="dl" id="dlMp3" download>MP3</a>
+        <a class="dl" id="dlFlac" download>FLAC</a>
+        <a class="dl" id="dlWav" download>WAV</a>
+        <span class="spacer"></span>
+        <button class="ghost small" id="reuseBtn">Reuse this prompt</button>
+        <button class="ghost small" id="retakeBtn" title="Keep the start and write the rest again">Retake from here</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab on" data-tab="lyrics">Lyrics</button>
+        <button class="tab" data-tab="score">Score</button>
+        <button class="tab" data-tab="details">Details</button>
+      </div>
+      <pre class="tab-body" id="tabBody"></pre>
+    </div>
+  </section>
+
+  <!-- History -->
+  <section class="panel history">
+    <div class="panel-head">
+      <h2>History</h2>
+      <select id="sort" class="small-select">
+        <option value="newest">Newest</option>
+        <option value="oldest">Oldest</option>
+        <option value="liked">Liked</option>
+      </select>
+    </div>
+    <input type="search" id="search" class="search" placeholder="Search songs">
+    <div class="list" id="list"></div>
+    <button class="ghost small more" id="moreBtn" hidden>Load more</button>
+  </section>
+</main>
+
+<!-- Examples dialog -->
+<dialog id="examplesDlg">
+  <div class="dlg-head">
+    <h2>Built-in examples</h2>
+    <button class="icon" id="examplesClose">✕</button>
+  </div>
+  <div class="dlg-filters">
+    <input type="search" id="exSearch" placeholder="Search style or language">
+    <select id="exLang"><option value="">All languages</option></select>
+  </div>
+  <div class="ex-list" id="exList"></div>
+</dialog>
+
+<div class="toast" id="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

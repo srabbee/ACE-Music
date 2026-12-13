@@ -1,0 +1,11 @@
+# Downloaded or made on each computer: not kept in git
+bin/
+dl/
+repo/
+venv/
+models/
+songs/
+logs/
+*.log
+__pycache__/
+.DS_Store
